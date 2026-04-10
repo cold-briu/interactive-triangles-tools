@@ -1,0 +1,268 @@
+triangle_specifications:
+  theorems:
+    - name: "Triangle Angle Sum Theorem"
+      description: "The sum of interior angles is always 180°."
+      dev_spec:
+        objective: "Visually demonstrate that the interior angles of any triangle always sum to 180° through real-time vertex manipulation."
+        interactions:
+          - "Three interactive handles at vertices A, B, and C for free-form dragging."
+          - "Hover state indicators for draggable points."
+        visuals:
+          - "Dynamic semi-transparent arcs at each vertex, color-coded to match their respective angle labels."
+          - "Real-time text overlays showing individual angle measurements in degrees."
+          - "A persistent footer formula showing: ∠A + ∠B + ∠C = 180°."
+          - "Highlight effect on the sum when the triangle is manipulated."
+        logic:
+          - "Vector subtraction and `atan2` calculation for internal angle derivation."
+          - "Constraint logic to prevent vertices from overlapping or becoming collinear."
+          - "Summation logic fixed to 180° to account for rounding display."
+    - name: "Pythagorean Theorem"
+      description: "In a right triangle, a² + b² = c²."
+      dev_spec:
+        objective: "Visually demonstrate that the area of the square whose side is the hypotenuse is equal to the sum of the areas of the squares on the other two sides."
+        interactions:
+          - "Draggable vertices to adjust the lengths of the legs of the right triangle."
+        visuals:
+          - "Squares appended to each side of the right triangle representing a², b², and c²."
+          - "Dynamic label showing the exact area within each square."
+          - "A persistent formula showing the live calculation: a² + b² = c²."
+        logic:
+          - "Constraint logic to ensure the triangle remains a right triangle during dragging."
+          - "Mathematical updating of hypotenuse based on side lengths."
+          - "Area calculations using the square of the edge lengths."
+    - name: "Exterior Angle Theorem"
+      description: "An exterior angle equals the sum of the two opposite interior angles."
+      dev_spec:
+        objective: "Visually prove that the measure of an exterior angle of a triangle equals the sum of the measures of its two remote interior angles."
+        interactions:
+          - "Draggable vertices A, B, and C to freely modify the triangle."
+          - "A toggle to extend one of the triangle's sides to clearly display the exterior angle."
+        visuals:
+          - "Color-coded arcs for the two opposite interior angles."
+          - "The exterior angle represented with an arc that visually subdivides into the two interior angle colors."
+          - "Dynamic text labels showing the angle measurements."
+          - "A persistent equation overlay demonstrating the live calculation."
+        logic:
+          - "Vector projection logic to extend a side line for the exterior angle."
+          - "Calculating internal angles using spatial coordinates."
+          - "Mapping internal angle values to visually construct the subdivided exterior angle arc."
+    - name: "Midpoint Theorem"
+      description: "The segment joining midpoints of two sides is parallel to and half the length of the third side."
+      dev_spec:
+        objective: "Demonstrate that the line segment connecting the midpoints of two sides of a triangle is parallel to the third side and is exactly half its length."
+        interactions:
+          - "Draggable main vertices A, B, and C to freely alter the triangle's shape."
+          - "A hover action on the midsegment to temporarily display alignment guides."
+        visuals:
+          - "Distinctly marked midpoints on two sides of the main triangle."
+          - "A midsegment line connecting the two midpoints."
+          - "Dynamic text labels showing the exact lengths of the midsegment and the third side."
+          - "Visual parallel indicators (e.g., small arrows) on both the midsegment and base."
+        logic:
+          - "Coordinate calculations to continuously pinpoint exact midpoints of moving lines."
+          - "Distance formula logic to calculate and render accurate line lengths."
+          - "Slope calculations to enforce and conditionally reveal the parallel relationship."
+    - name: "Basic Proportionality Theorem (Thales's Theorem)"
+      description: "If a line is parallel to one side of a triangle intersecting the other two sides, it divides those sides proportionally."
+      dev_spec:
+        objective: "Visually demonstrate that a line drawn parallel to one side of a triangle, intersecting the other two sides, divides those sides into segments of proportional lengths."
+        interactions:
+          - "Draggable vertices A, B, and C to freely resize and reshape the triangle."
+          - "An interactive slider or vertical handle to shift the parallel line segment DE up and down the triangle's height."
+        visuals:
+          - "A secondary line segment DE intersecting sides AB and AC, always remaining parallel to base BC."
+          - "Small parallel arrow indicators on both the base (BC) and the intersecting line (DE)."
+          - "Dynamic length labels for the four resulting segments: AD, DB, AE, and EC."
+          - "A live calculation table showing the ratios: AD/DB and AE/EC, highlighting their equality."
+        logic:
+          - "Linear interpolation (LERP) logic to calculate positions of D and E based on a shared ratio 't' along sides AB and AC."
+          - "Precision rounding (to 2 decimal places) for display while maintaining high-precision floating point values for ratio verification."
+          - "Constraint logic to keep the parallel line within the bounds of the triangle vertices."
+  corollaries:
+    - name: "Equiangular Corollary"
+      description: "Each angle of an equilateral triangle is 60°."
+      dev_spec:
+        objective: "Prove that any equilateral triangle is also equiangular, with each interior angle measuring exactly 60° regardless of the triangle's size."
+        interactions:
+          - "Scale slider to increase or decrease the overall size of the triangle while maintaining its equilateral properties."
+          - "Rotation handle to spin the triangle around its circumcenter."
+          - "Drag handle to translate the triangle across the canvas."
+        visuals:
+          - "Congruency hash marks (single strokes) on all three sides of the triangle."
+          - "Interior arcs at each vertex, all using a single distinct color to imply equality."
+          - "Dynamic degree labels (60°) that remain fixed even as the triangle is scaled or rotated."
+          - "A central readout displaying: 'All sides equal ⇒ All angles = 60°'."
+        logic:
+          - "Calculates vertex positions using polar coordinates: (R, 90°), (R, 210°), (R, 330°)."
+          - "Geometric constant logic: enforces 60° calculations based on the Triangle Angle Sum Theorem applied to equilateral constraints."
+    - name: "Right Triangle Corollary"
+      description: "The acute angles of a right triangle are complementary."
+      dev_spec:
+        objective: "Visually demonstrate that the two acute angles of a right triangle always sum to exactly 90° (complementary)."
+        interactions:
+          - "Draggable handles at the two acute vertices to resize the triangle while maintaining the right-angle constraint."
+          - "A translation handle at the right-angle vertex to move the entire triangle across the canvas."
+        visuals:
+          - "A standard right-angle square symbol at the 90° vertex."
+          - "Color-coded arcs for the two acute angles (e.g., Cyan and Magenta)."
+          - "Dynamic text labels showing the measure of each acute angle."
+          - "A persistent calculation overlay: ∠A + ∠B = 90°."
+        logic:
+          - "Constraint logic: Fixes the horizontal and vertical axes relative to the right-angle vertex to ensure it remains 90°."
+          - "Trigonometric calculations (`atan2`) to determine the values of the two acute angles in real-time."
+          - "Summation verification logic that remains constant at 90° regardless of vertex positions."
+    - name: "Third Angle Corollary"
+      description: "If two angles of one triangle are congruent to two angles of another, the third angles are also congruent."
+      dev_spec:
+        objective: "Visually prove that if two triangles have two pairs of congruent angles, their third angles must also be congruent due to the constant 180° sum."
+        interactions:
+          - "Draggable vertices on a 'Master Triangle' to define its shape and angles."
+          - "A 'Sync' button to apply the first two angle values to a secondary 'Reference Triangle'."
+          - "A scale handle on the Reference Triangle to demonstrate that the corollary holds regardless of side lengths."
+        visuals:
+          - "Dual-triangle display on a split canvas."
+          - "Identical color-coding for the first two corresponding angles (e.g., Blue and Yellow) across both triangles."
+          - "A highlighted third arc in a distinct color (e.g., Red) that appears on both once sync is active."
+          - "Dynamic table showing the subtraction: 180° - (∠1 + ∠2) = ∠3 for both cases."
+        logic:
+          - "Vector-based angle derivation for the master triangle."
+          - "Ray-casting logic to construct the second triangle's third vertex based on the target base angles."
+          - "Equality check to verify the third angle values match within a small epsilon (floating point precision handled via display rounding)."
+  lemmas:
+    - name: "Isosceles Triangle Lemma"
+      description: "If two sides are equal, the angles opposite them are equal."
+      dev_spec:
+        objective: "Visually demonstrate that in any triangle with two equal sides (isosceles), the angles opposite those sides are also equal."
+        interactions:
+          - "Interactive apex handle that is constrained to move along the perpendicular bisector of the base, preserving side equality."
+          - "Draggable base vertices that move symmetrically from the center point."
+          - "A toggle switch to 'unlock' the isosceles constraint for comparison."
+        visuals:
+          - "Matching congruency hash marks (double strokes) on the two equal legs."
+          - "Identical color-coded arcs for the two bottom angles."
+          - "A dashed line representing the axis of symmetry (altitude)."
+          - "Real-time readout: 'If Side AB = Side AC, then ∠B = ∠C'."
+        logic:
+          - "Constraint logic: Apex vertex x-coordinate is locked to the midpoint of the base vertices."
+          - "Distance formula monitoring to ensure equilateral/isosceles states are correctly identified."
+          - "Angle calculation using the dot product or `atan2` to prove equality in real-time."
+    - name: "Right Triangle Similarity Lemma"
+      description: "An altitude drawn to the hypotenuse creates two triangles similar to the original."
+      dev_spec:
+        objective: "Visually demonstrate that an altitude drawn from the right angle to the hypotenuse splits a right triangle into two sub-triangles that are similar to the original and to each other."
+        interactions:
+          - "Draggable handle at the right-angle vertex to modify the triangle's proportions while maintaining its 90° status."
+          - "An 'Explode' slider that visually separates the three triangles (Original, Sub-A, Sub-B) to compare their similar shapes side-by-side."
+        visuals:
+          - "A persistent altitude segment dropped from the right angle to the hypotenuse."
+          - "Three sets of corresponding right-angle square markers showing all 90° vertices."
+          - "Shared color-coding for equal angles across the three triangles to visually verify Similarity (AA Criterion)."
+          - "A real-time table showing geometric mean calculations: $h^2 = xy$ or $a^2 = cx$."
+        logic:
+          - "Vector projection logic to calculate the exact coordinate of the altitude intersection (Point D) on the hypotenuse."
+          - "Similarity verification through AA criterion (Angle-Angle) where one acute angle is shared or complementary."
+          - "Transformation logic to offset the vertices of the smaller triangles during the 'explode' animation."
+  congruence:
+    definition: "The state where two triangles are identical in shape and size (symbol: ≅)."
+    concepts:
+      - name: "CPCTC"
+        description: "Corresponding Parts of Congruent Triangles are Congruent."
+        dev_spec:
+          objective: "Visually demonstrate that once two triangles are congruent, all their corresponding pairs of sides and angles are identical."
+          interactions:
+            - "Draggable vertices on a 'Master Triangle' that manipulate a 'Clone Triangle' in real-time to preserve congruence."
+            - "A 'Superimpose' button that animate-slides the Clone Triangle onto the Master to show they are identical."
+            - "Hovar actions on specific parts (sides or angles) to highlight the corresponding part on the paired triangle."
+          visuals:
+            - "Two side-by-side triangles with identical congruency hash marks and angle arcs."
+            - "A 'Parts Checklist' that shows current measurements for all 6 corresponding pairs (3 sides, 3 angles) with equality symbols."
+            - "Subtle connecting dotted lines that link paired vertices/sides during interaction."
+          logic:
+            - "Synchronous vertex mapping: Clone Triangle coordinates are derived from Master Triangle coordinates via a translation matrix."
+            - "Interpolation logic for the 'Superimpose' animation to transition between the side-by-side and overlapping states."
+            - "Indexing system to maintain consistent identification of corresponding parts (e.g., Vertex A maps to Vertex A')."
+  criteria:
+    definition: "The minimum requirements to prove two triangles are congruent."
+    postulates:
+      - name: "SSS (Side-Side-Side)"
+        description: "All three sides are equal."
+        dev_spec:
+          objective: "Visually demonstrate that if all three sides of two triangles are equal, the triangles are identical in shape and size."
+          interactions:
+            - "Draggable vertices on Triangle A to define an arbitrary shape."
+            - "Independent 'side-matching' sliders for Triangle B to attempt manual alignment."
+            - "A 'Snap-to-Matches' button to perfectly synchronize side lengths."
+          visuals:
+            - "Color-coded congruency hash marks (1, 2, and 3 strokes) on corresponding sides."
+            - "Real-time length readouts for all six sides."
+            - "A 'Hidden Angles' reveal: interior angle measurements only become visible and show equality once all three sides are matched."
+            - "Status banner: 'SSS Proven ⇒ Triangles Are Congruent'."
+          logic:
+            - "SSS Validation logic: compares the sorted lists of side lengths from both triangles to find matches within a 0.5px tolerance."
+            - "Trigonometric construction: Triangle B's third vertex is calculated using the intersection of two circles (radii = Side1, Side2) centered at the base endpoints."
+            - "State management to trigger 'Congruence Mode' visuals only when SSS criteria are met."
+      - name: "SAS (Side-Angle-Side)"
+        description: "Two sides and the included angle are equal."
+        dev_spec:
+          objective: "Visually prove that two triangles are congruent if two sides and their included angle are identical."
+          interactions:
+            - "Draggable 'Apex' and 'Base' handles on Triangle A to set the two sides and the angle between them."
+            - "Sliders on Triangle B to independently set Side 1, Side 2, and the Angle."
+            - "An 'Auto-Fill' button that calculates the third side based on the SAS input for comparison."
+          visuals:
+            - "Highlighting (glow or bolding) of the two defining sides and the included angle arc."
+            - "Color-coded labels: blue for sides, magenta for the angle."
+            - "Dynamic text: 'SAS criteria met' when match is within allowable tolerances."
+          logic:
+            - "Vertex positioning logic: Triangle B's geometry is reconstructed using the law of cosines and polar coordinates based on the sliders."
+            - "Side-Angle-Side verification: comparing the two chosen sides and the vector-derived angle at the shared vertex."
+            - "Constraint logic: prevents angles from exceeding 179° or falling below 1° to maintain a valid triangle shape."
+      - name: "ASA (Angle-Side-Angle)"
+        description: "Two angles and the included side are equal."
+        dev_spec:
+          objective: "Visually prove that two triangles are congruent if two angles and the side between them are identical."
+          interactions:
+            - "Interactive base segment with draggable endpoints to define the 'Included Side'."
+            - "Rotational handles at each base vertex to set the launch angles for the other two sides."
+            - "A 'Sync' button to apply the Master Triangle's ASA settings to the Reference Triangle."
+          visuals:
+            - "Bold highlighting of the base side and the two corresponding angle arcs."
+            - "Infinite rays extending from base endpoints that only define a vertex at their intersection point."
+            - "Dynamic measurement overlays: shows Side Length and Angle measures in real-time."
+          logic:
+            - "Ray-Ray intersection algorithm to determine the coordinates of the third vertex $(x, y)$ based on base width $W$ and angles $\alpha, \beta$."
+            - "Constraint check: $\alpha + \beta$ must be less than 180° for the rays to converge."
+            - "Automatic vertex updating: the third vertex is a derived property rather than a direct user-manipulated handle."
+      - name: "AAS (Angle-Angle-Side)"
+        description: "Two angles and a non-included side are equal."
+        dev_spec:
+          objective: "Visually demonstrate that two angles and a non-included side determine a unique triangle, proving congruence."
+          interactions:
+            - "Sliders to set two interior angles and the length of a side opposite one of them."
+            - "A 'Step-by-Step' toggle that first calculates the third angle before rendering the final triangle."
+            - "Interaction handles to translate and rotate the resulting triangle for comparison."
+          visuals:
+            - "Highlighting of the two specific angles and the non-included side used for the proof."
+            - "An 'Angle Sum' bar showing 180° - (∠1 + ∠2) = ∠3 to show the bridge to ASA."
+            - "A side-by-side verification table comparing all calculated sides and angles between two AAS-matched triangles."
+          logic:
+            - "Law of Sines solver: $b = a \cdot \sin(B) / \sin(A)$ and $c = a \cdot \sin(C) / \sin(A)$ to derive the full geometry."
+            - "Coordinate mapping: Builds vertices based on calculated side lengths and given angles."
+            - "Tolerance logic: Ensures visual congruence is confirmed when inputs match within a standard epsilon."
+      - name: "HL (Hypotenuse-Leg)"
+        description: "The hypotenuse and one leg of a right triangle are equal."
+        dev_spec:
+          objective: "Visually prove that for right triangles, knowing the length of the hypotenuse and one leg is sufficient to establish congruence."
+          interactions:
+            - "Sliders to adjust the lengths of the 'matched' leg and the hypotenuse."
+            - "A 'Rotation' handle to spin the resulting triangle around its right-angle vertex."
+            - "A 'Compass' toggle that draws an arc of radius equal to the hypotenuse to show the unique intersection point on the second leg axis."
+          visuals:
+            - "A clear 90° square marker fixed at the origin vertex."
+            - "Bold color highlighting for the hypotenuse and the selected leg."
+            - "Measurement indicators that update as sliders move, showing the Pythagorean relationship ($a^2 + b^2 = c^2$)."
+            - "Equality labels showing that matching these two specific parts forces the third side into an identical length."
+          logic:
+            - "Pythagorean derivation: the third side $b$ is calculated as $\sqrt{hypotenuse^2 - leg^2}$."
+            - "Input validation: forces the hypotenuse slider to always be greater than the leg slider."
+            - "Coordinate construction: Vertices are plotted at $(0, 0)$, $(0, leg)$, and $(b, 0)$."

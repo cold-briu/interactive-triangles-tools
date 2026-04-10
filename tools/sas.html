@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAS Postulate - Triangle Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../index.css">
+    <script src="../nav.js"></script>
+</head>
+<body class="min-h-screen flex flex-col">
+    <div class="max-w-4xl mx-auto w-full p-8 md:p-12">
+        <header class="mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">SAS Postulate</h1>
+            <div class="h-1.5 w-20 bg-blue-600 rounded-full mt-4"></div>
+        </header>
+
+        <main class="bg-white p-6 md:p-10 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col items-center">
+            <div id="canvas-container" class="w-full flex justify-center bg-slate-50 rounded-2xl p-4 overflow-hidden"></div>
+            <p class="mt-8 text-slate-400 text-sm italic text-center leading-relaxed">
+                Interactive tool simulation placeholder.<br>Uses p5.js instance mode for modular geometry logic.
+            </p>
+        </main>
+    </div>
+
+    <script type="module">
+        new p5((p) => {
+            p.setup = () => {
+                let container = document.getElementById('canvas-container');
+                let canvas = p.createCanvas(container.offsetWidth - 32, 400);
+                canvas.parent('canvas-container');
+            };
+
+            p.draw = () => {
+                p.background(248, 250, 252);
+                p.translate(p.width / 2, p.height / 2);
+                p.strokeWeight(3);
+                p.stroke(37, 99, 235);
+                p.fill(37, 99, 235, 20);
+                p.triangle(0, -100, -150, 100, 150, 100);
+                p.fill(37, 99, 235);
+                p.noStroke();
+                p.circle(0, 0, 8);
+                p.fill(100);
+                p.textAlign(p.CENTER);
+                p.textSize(16);
+                p.text('p5.js Tool: SAS Postulate', 0, 150);
+            };
+
+            p.windowResized = () => {
+                let container = document.getElementById('canvas-container');
+                p.resizeCanvas(container.offsetWidth - 32, 400);
+            };
+        });
+    </script>
+</body>
+</html>

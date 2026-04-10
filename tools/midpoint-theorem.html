@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Midpoint Theorem - Triangle Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../index.css">
+    <script src="../nav.js"></script>
+</head>
+<body class="h-screen flex flex-col bg-slate-50 overflow-hidden text-slate-900">
+    <div class="max-w-4xl mx-auto w-full p-4 h-full flex flex-col">
+        <header class="mb-4 flex items-center gap-4 shrink-0">
+            <h1 class="text-lg font-bold text-slate-900 uppercase tracking-widest">Midpoint Theorem</h1>
+            <div class="h-1 w-12 bg-blue-600 rounded-full"></div>
+        </header>
+
+        <main class="bg-white p-2 rounded-3xl shadow-sm border border-slate-100 flex-1 flex flex-col overflow-hidden mb-4">
+            <div id="canvas-container" class="w-full flex-1 bg-slate-50 rounded-2xl overflow-hidden relative"></div>
+        </main>
+    </div>
+
+    <script type="module">
+        new p5((p) => {
+            let vertices = [];
+            let dragging = -1;
+            let colors = {
+                primary: p.color(37, 99, 235),      // Blue-600
+                secondary: p.color(71, 85, 105),    // Slate-600
+                accent: p.color(249, 115, 22),      // Orange-500
+                triangleFill: p.color(241, 245, 249, 150),
+                indicator: p.color(37, 99, 235, 180)
+            };
+
+            p.setup = () => {
+                let container = document.getElementById('canvas-container');
+                let canvas = p.createCanvas(container.offsetWidth, Math.min(container.offsetHeight, 420));
+                canvas.parent('canvas-container');
+                
+                // Initialize vertices (A at top, B and C at bottom)
+                vertices = [
+                    p.createVector(p.width / 2, 60),
+                    p.createVector(p.width / 2 - 140, 320),
+                    p.createVector(p.width / 2 + 180, 280)
+                ];
+
+                p.textFont('Outfit');
+            };
+
+            p.draw = () => {
+                p.background(248, 250, 252);
+                
+                let A = vertices[0];
+                let B = vertices[1];
+                let C = vertices[2];
+
+                // Calculate Midpoints
+                let D = p5.Vector.lerp(A, B, 0.5); // Midpoint of AB
+                let E = p5.Vector.lerp(A, C, 0.5); // Midpoint of AC
+
+                // 1. Draw Main Triangle
+                p.strokeWeight(2);
+                p.stroke(203, 213, 225);
+                p.fill(colors.triangleFill);
+                p.triangle(A.x, A.y, B.x, B.y, C.x, C.y);
+
+                // 2. Alignment Guides (on hover)
+                let hoverMidsegment = isMouseNearLine(D, E, 15);
+                if (hoverMidsegment) {
+                    p.stroke(colors.primary);
+                    p.strokeWeight(1);
+                    p.setLineDash([5, 5]);
+                    // Show projection from D down to base
+                    let projD = projectPointToLine(D, B, C);
+                    let projE = projectPointToLine(E, B, C);
+                    p.line(D.x, D.y, projD.x, projD.y);
+                    p.line(E.x, E.y, projE.x, projE.y);
+                    p.setLineDash([]);
+                }
+
+                // 3. Draw Midsegment
+                p.stroke(colors.primary);
+                p.strokeWeight(4);
+                p.line(D.x, D.y, E.x, E.y);
+
+                // 4. Parallel Indicators (Arrows)
+                drawParallelArrow(p5.Vector.lerp(D, E, 0.5), p5.Vector.sub(E, D));
+                drawParallelArrow(p5.Vector.lerp(B, C, 0.5), p5.Vector.sub(C, B));
+
+                // 5. Draw Midpoints and Vertices
+                // Vertices
+                vertices.forEach((v, i) => {
+                    let d = p.dist(p.mouseX, p.mouseY, v.x, v.y);
+                    p.noStroke();
+                    if (d < 15 || dragging === i) {
+                        p.fill(colors.primary);
+                        p.circle(v.x, v.y, 18);
+                        p.cursor(p.HAND);
+                    } else {
+                        p.fill(30, 41, 59);
+                        p.circle(v.x, v.y, 12);
+                    }
+                    p.fill(255);
+                    p.textAlign(p.CENTER, p.CENTER);
+                    p.textSize(10);
+                    p.text(String.fromCharCode(65 + i), v.x, v.y);
+                });
+
+                // Midpoints labels
+                p.fill(colors.primary);
+                p.noStroke();
+                p.circle(D.x, D.y, 8);
+                p.circle(E.x, E.y, 8);
+                
+                p.textSize(12);
+                p.textAlign(p.CENTER, p.BOTTOM);
+                p.text("M1", D.x, D.y - 10);
+                p.text("M2", E.x, E.y - 10);
+
+                // 6. Dynamic Labels
+                let lenMid = p.dist(D.x, D.y, E.x, E.y);
+                let lenBase = p.dist(B.x, B.y, C.x, C.y);
+
+                p.textAlign(p.CENTER);
+                p.textSize(14);
+                p.textStyle(p.BOLD);
+                p.fill(colors.primary);
+                
+                // Midsegment length
+                let midLabelPos = p5.Vector.lerp(D, E, 0.5);
+                p.text(lenMid.toFixed(1), midLabelPos.x, midLabelPos.y - 20);
+
+                // Base length
+                let baseLabelPos = p5.Vector.lerp(B, C, 0.5);
+                p.fill(colors.secondary);
+                p.text(lenBase.toFixed(1), baseLabelPos.x, baseLabelPos.y + 30);
+
+                if (dragging === -1) {
+                    let hov = false;
+                    vertices.forEach(v => { if(p.dist(p.mouseX, p.mouseY, v.x, v.y) < 20) hov = true; });
+                    if(!hov) p.cursor(p.ARROW);
+                }
+
+                drawFooter(lenMid, lenBase);
+            };
+
+            function drawParallelArrow(pos, dir) {
+                p.push();
+                p.translate(pos.x, pos.y);
+                p.rotate(dir.heading());
+                p.stroke(colors.primary);
+                p.strokeWeight(2);
+                p.noFill();
+                // Double arrow
+                for(let offset of [0, 8]) {
+                    p.line(-5 - offset, -5, 0 - offset, 0);
+                    p.line(-5 - offset, 5, 0 - offset, 0);
+                }
+                p.pop();
+            }
+
+            function drawFooter(mid, base) {
+                p.push();
+                p.translate(p.width / 2, p.height - 30);
+                p.textAlign(p.CENTER);
+                p.textSize(18);
+                p.textStyle(p.BOLD);
+                p.fill(30, 41, 59);
+                
+                p.text("Midsegment DE = " + mid.toFixed(1), -120, 0);
+                p.fill(colors.primary);
+                p.text(" | ", 0, 0);
+                p.fill(30, 41, 59);
+                p.text("Base BC = " + base.toFixed(1), 120, 0);
+                
+                p.textSize(14);
+                p.fill(colors.secondary);
+                p.text("DE is half of BC and parallel to it", 0, 20);
+                p.pop();
+            }
+
+            function isMouseNearLine(p1, p2, tolerance) {
+                let d = p.dist(p1.x, p1.y, p2.x, p2.y);
+                if (d === 0) return p.dist(p.mouseX, p.mouseY, p1.x, p1.y) < tolerance;
+                let t = ((p.mouseX - p1.x) * (p2.x - p1.x) + (p.mouseY - p1.y) * (p2.y - p1.y)) / (d * d);
+                t = p.constrain(t, 0, 1);
+                let projX = p1.x + t * (p2.x - p1.x);
+                let projY = p1.y + t * (p2.y - p1.y);
+                return p.dist(p.mouseX, p.mouseY, projX, projY) < tolerance;
+            }
+
+            function projectPointToLine(pt, l1, l2) {
+                let d = p.dist(l1.x, l1.y, l2.x, l2.y);
+                if (d === 0) return l1.copy();
+                let t = ((pt.x - l1.x) * (l2.x - l1.x) + (pt.y - l1.y) * (l2.y - l1.y)) / (d * d);
+                // We don't constrain t here to allow projection outside the segment if needed, 
+                // but for this theorem t will be within [0,1] for the height
+                return p.createVector(l1.x + t * (l2.x - l1.x), l1.y + t * (l2.y - l1.y));
+            }
+
+            p.setLineDash = (list) => {
+                p.drawingContext.setLineDash(list);
+            };
+
+            p.mousePressed = () => {
+                vertices.forEach((v, i) => {
+                    if (p.dist(p.mouseX, p.mouseY, v.x, v.y) < 30) dragging = i;
+                });
+                return false;
+            };
+
+            p.mouseDragged = () => {
+                if (dragging !== -1) {
+                    let newPos = p.createVector(p.mouseX, p.mouseY);
+                    newPos.x = p.constrain(newPos.x, 20, p.width - 20);
+                    newPos.y = p.constrain(newPos.y, 20, p.height - 60);
+                    
+                    // Simple collision avoidance
+                    let ok = true;
+                    vertices.forEach((v, i) => {
+                        if(i !== dragging && p.dist(newPos.x, newPos.y, v.x, v.y) < 50) ok = false;
+                    });
+                    
+                    if(ok) vertices[dragging].set(newPos);
+                }
+                return false;
+            };
+
+            p.mouseReleased = () => { dragging = -1; };
+
+            p.touchStarted = p.mousePressed;
+            p.touchMoved = p.mouseDragged;
+            p.touchEnded = p.mouseReleased;
+
+            p.windowResized = () => {
+                let container = document.getElementById('canvas-container');
+                p.resizeCanvas(container.offsetWidth, Math.min(container.offsetHeight, 420));
+            };
+        });
+    </script>
+</body>
+</html>

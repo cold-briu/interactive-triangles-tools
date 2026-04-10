@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pythagorean Theorem - Triangle Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../index.css">
+    <script src="../nav.js"></script>
+</head>
+<body class="h-screen flex flex-col bg-slate-50 overflow-hidden">
+    <div class="max-w-6xl mx-auto w-full p-4 h-full flex flex-col">
+        <header class="mb-4 flex items-center gap-4 shrink-0">
+            <h1 class="text-lg font-bold text-slate-900 uppercase tracking-widest">Pythagorean Theorem</h1>
+            <div class="h-1 w-12 bg-blue-600 rounded-full"></div>
+        </header>
+
+        <main class="bg-white p-2 rounded-3xl shadow-sm border border-slate-100 flex-1 flex flex-col overflow-hidden mb-4">
+            <div id="canvas-container" class="w-full flex-1 bg-slate-50 rounded-2xl overflow-hidden relative"></div>
+        </main>
+    </div>
+
+    <script type="module">
+        new p5((p) => {
+            let vA, vB, vC; // vC is the right angle vertex
+            let dragging = null;
+            let lastMouseX, lastMouseY;
+            
+            const COLORS = {
+                legA: '#6366f1', // Indigo
+                legB: '#f43f5e', // Rose
+                hyp: '#10b981',  // Emerald
+                text: '#1e293b',
+                bg: '#f8fafc'
+            };
+
+            p.setup = () => {
+                const container = document.getElementById('canvas-container');
+                const canvas = p.createCanvas(container.offsetWidth, container.offsetHeight);
+                canvas.parent('canvas-container');
+                
+                // Initial proportions - centered and balanced
+                vC = p.createVector(p.width * 0.4, p.height * 0.6);
+                vA = p.createVector(vC.x, vC.y - 120);
+                vB = p.createVector(vC.x + 160, vC.y);
+                
+                p.textFont('Outfit');
+            };
+
+            p.draw = () => {
+                p.background(COLORS.bg);
+                
+                const a = p.dist(vC.x, vC.y, vA.x, vA.y);
+                const b = p.dist(vC.x, vC.y, vB.x, vB.y);
+                const c = p.dist(vA.x, vA.y, vB.x, vB.y);
+
+                // 1. Draw area squares
+                const dirA = (vB.x > vC.x) ? -1 : 1;
+                drawSquare(vC, vA, dirA, COLORS.legA);
+
+                const dirB = (vA.y < vC.y) ? 1 : -1;
+                drawSquare(vC, vB, dirB, COLORS.legB);
+
+                drawHypotenuseSquare(vA, vB, COLORS.hyp);
+
+                // 2. Draw Right Triangle
+                p.stroke(COLORS.text);
+                p.strokeWeight(3);
+                p.fill(255, 255, 255, 180);
+                p.triangle(vA.x, vA.y, vB.x, vB.y, vC.x, vC.y);
+
+                // 3. Right angle marker
+                p.noFill();
+                p.strokeWeight(2);
+                const m = 18;
+                const mX = vB.x > vC.x ? 1 : -1;
+                const mY = vA.y > vC.y ? 1 : -1;
+                p.line(vC.x + m * mX, vC.y, vC.x + m * mX, vC.y + m * mY);
+                p.line(vC.x, vC.y + m * mY, vC.x + m * mX, vC.y + m * mY);
+
+                // 4. Draggable Handles
+                drawHandle(vA, 'vA');
+                drawHandle(vB, 'vB');
+                drawHandle(vC, 'vC');
+
+                // 5. Labels and Formula
+                drawFooter(a, b, c);
+                updateCursor();
+            };
+
+            function drawSquare(p1, p2, dir, col) {
+                const side = p.dist(p1.x, p1.y, p2.x, p2.y);
+                const angle = p.atan2(p2.y - p1.y, p2.x - p1.x);
+                
+                p.push();
+                p.translate(p1.x, p1.y);
+                p.rotate(angle);
+                p.fill(col + '22');
+                p.stroke(col);
+                p.strokeWeight(1.5);
+                p.rect(0, 0, side, side * dir);
+                
+                p.fill(col);
+                p.noStroke();
+                p.textAlign(p.CENTER, p.CENTER);
+                p.textSize(12);
+                p.textStyle(p.BOLD);
+                p.text(Math.round(side*side), side/2, (side/2) * dir);
+                p.pop();
+            }
+
+            function drawHypotenuseSquare(p1, p2, col) {
+                const side = p.dist(p1.x, p1.y, p2.x, p2.y);
+                const angle = p.atan2(p2.y - p1.y, p2.x - p1.x);
+                
+                const ly = p.createVector(-p.sin(angle), p.cos(angle));
+                const toVC = p.createVector(vC.x - p1.x, vC.y - p1.y);
+                const dir = toVC.dot(ly) > 0 ? -1 : 1;
+
+                p.push();
+                p.translate(p1.x, p1.y);
+                p.rotate(angle);
+                p.fill(col + '22');
+                p.stroke(col);
+                p.strokeWeight(1.5);
+                p.rect(0, 0, side, side * dir);
+                
+                p.fill(col);
+                p.noStroke();
+                p.textAlign(p.CENTER, p.CENTER);
+                p.textSize(12);
+                p.textStyle(p.BOLD);
+                p.text(Math.round(side*side), side/2, (side/2) * dir);
+                p.pop();
+            }
+
+            function drawHandle(v, id) {
+                const isOver = p.dist(p.mouseX, p.mouseY, v.x, v.y) < 15;
+                const isDragging = dragging === id;
+                
+                p.noStroke();
+                if (isOver || isDragging) {
+                    p.fill(COLORS.text + '33');
+                    p.circle(v.x, v.y, 28);
+                }
+                
+                p.fill(isDragging ? COLORS.text : COLORS.text + 'CC');
+                p.circle(v.x, v.y, isDragging ? 16 : 12);
+            }
+
+            function drawFooter(a, b, c) {
+                const valA = Math.round(a*a);
+                const valB = Math.round(b*b);
+                const valC = Math.round(c*c);
+                
+                p.push();
+                p.translate(p.width / 2, p.height - 30);
+                p.textAlign(p.CENTER);
+                p.textSize(18);
+                p.textStyle(p.BOLD);
+                
+                const space = 80;
+                p.fill(COLORS.legA); p.text(valA, -space * 1.5, 0);
+                p.fill(COLORS.text); p.text("+", -space * 0.8, 0);
+                p.fill(COLORS.legB); p.text(valB, -space * 0.1, 0);
+                p.fill(COLORS.text); p.text("=", space * 0.6, 0);
+                p.fill(COLORS.hyp);  p.text(valC, space * 1.3, 0);
+                
+                p.textSize(10);
+                p.fill(COLORS.text + '88');
+                p.text("DRAG VERTICES TO ADJUST LEGS", 0, 18);
+                p.pop();
+            }
+
+            function updateCursor() {
+                const overAny = p.dist(p.mouseX, p.mouseY, vA.x, vA.y) < 20 || 
+                               p.dist(p.mouseX, p.mouseY, vB.x, vB.y) < 20 || 
+                               p.dist(p.mouseX, p.mouseY, vC.x, vC.y) < 20;
+                if (dragging) p.cursor('grabbing');
+                else if (overAny) p.cursor('grab');
+                else p.cursor(p.ARROW);
+            }
+
+            p.mousePressed = () => {
+                if (p.dist(p.mouseX, p.mouseY, vA.x, vA.y) < 25) dragging = 'vA';
+                else if (p.dist(p.mouseX, p.mouseY, vB.x, vB.y) < 25) dragging = 'vB';
+                else if (p.dist(p.mouseX, p.mouseY, vC.x, vC.y) < 25) dragging = 'vC';
+                lastMouseX = p.mouseX;
+                lastMouseY = p.mouseY;
+            };
+
+            p.mouseDragged = () => {
+                const dx = p.mouseX - lastMouseX;
+                const dy = p.mouseY - lastMouseY;
+                
+                if (dragging === 'vA') {
+                    vA.y = p.constrain(vA.y + dy, 40, p.height - 40);
+                    // Check if close to vC (prevent zero length)
+                    if (p.abs(vA.y - vC.y) < 20) vA.y = vC.y - (vA.y < vC.y ? 20 : -20);
+                } else if (dragging === 'vB') {
+                    vB.x = p.constrain(vB.x + dx, 40, p.width - 40);
+                    if (p.abs(vB.x - vC.x) < 20) vB.x = vC.x + (vB.x > vC.x ? 20 : -20);
+                } else if (dragging === 'vC') {
+                    vC.add(dx, dy);
+                    vA.add(dx, dy);
+                    vB.add(dx, dy);
+                    // Global constraint
+                    const pad = 80;
+                    if (vC.x < pad || vC.x > p.width - pad || vC.y < pad || vC.y > p.height - pad) {
+                        vC.sub(dx, dy);
+                        vA.sub(dx, dy);
+                        vB.sub(dx, dy);
+                    }
+                }
+                
+                lastMouseX = p.mouseX;
+                lastMouseY = p.mouseY;
+            };
+
+            p.mouseReleased = () => { dragging = null; };
+
+            p.windowResized = () => {
+                const container = document.getElementById('canvas-container');
+                p.resizeCanvas(container.offsetWidth, container.offsetHeight);
+            };
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exterior Angle Theorem - Triangle Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../index.css">
+    <script src="../nav.js"></script>
+</head>
+<body class="h-screen flex flex-col bg-slate-50 overflow-hidden">
+    <div class="max-w-4xl mx-auto w-full p-4 h-full flex flex-col">
+        <header class="mb-4 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-4">
+                <h1 class="text-lg font-bold text-slate-900 uppercase tracking-widest">Exterior Angle Theorem</h1>
+                <div class="h-1 w-12 bg-blue-600 rounded-full"></div>
+            </div>
+            <button id="toggle-extension" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-slate-800 transition-colors shadow-sm mb-1">
+                Toggle Extension
+            </button>
+        </header>
+
+        <main class="bg-white p-2 rounded-3xl shadow-sm border border-slate-100 flex-1 flex flex-col overflow-hidden mb-4">
+            <div id="canvas-container" class="w-full h-[420px] bg-slate-50 rounded-2xl overflow-hidden relative">
+                <!-- p5 canvas will be injected here -->
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        new p5((p) => {
+            let vertices = [];
+            let dragging = -1;
+            let showExtension = true;
+            const colors = {
+                intA: '#3b82f6', // blue
+                intB: '#f59e0b', // amber
+                ext: '#ef4444',   // red
+                slate: '#1e293b'
+            };
+
+            p.setup = () => {
+                let container = document.getElementById('canvas-container');
+                let canvas = p.createCanvas(container.offsetWidth, 420);
+                canvas.parent('canvas-container');
+                
+                // Initial triangle vertices
+                vertices = [
+                    p.createVector(p.width * 0.4, 100),   // Vertex A (Remote)
+                    p.createVector(p.width * 0.2, 320),   // Vertex B (Remote)
+                    p.createVector(p.width * 0.7, 320)    // Vertex C (At exterior angle)
+                ];
+                
+                p.textFont('Outfit');
+                
+                document.getElementById('toggle-extension').addEventListener('click', () => {
+                    showExtension = !showExtension;
+                });
+            };
+
+            p.draw = () => {
+                p.background(248, 250, 252);
+                
+                // 1. Calculate logic
+                let vA = vertices[0];
+                let vB = vertices[1];
+                let vC = vertices[2];
+
+                let dirBC = p5.Vector.sub(vC, vB).normalize();
+                let extension = p5.Vector.add(vC, p5.Vector.mult(dirBC, 100));
+
+                let angleA = calculateAngle(vA, vB, vC);
+                let angleB = calculateAngle(vB, vA, vC);
+                let angleC_int = 180 - angleA - angleB;
+                let angleC_ext = angleA + angleB;
+
+                // 2. Draw Extension Line
+                if (showExtension) {
+                    p.stroke(colors.slate);
+                    p.strokeWeight(2);
+                    p.drawingContext.setLineDash([5, 5]);
+                    p.line(vC.x, vC.y, extension.x, extension.y);
+                    p.drawingContext.setLineDash([]);
+                }
+
+                // 3. Draw Triangle Sides
+                p.strokeWeight(3);
+                p.stroke(colors.slate);
+                p.fill(241, 245, 249, 150);
+                p.triangle(vA.x, vA.y, vB.x, vB.y, vC.x, vC.y);
+
+                // 4. Draw Arcs
+                // Remote Interior Angle A
+                drawSimpleArc(vA, vB, vC, colors.intA, 40, "∠A");
+                // Remote Interior Angle B
+                drawSimpleArc(vB, vA, vC, colors.intB, 40, "∠B");
+                
+                // Exterior Angle C
+                if (showExtension) {
+                    drawSubdividedExtArc(vC, vA, extension, colors.intA, colors.intB, angleA, angleB);
+                }
+
+                // 5. Handles
+                vertices.forEach((v, i) => {
+                    let isHovered = p.dist(p.mouseX, p.mouseY, v.x, v.y) < 20;
+                    p.noStroke();
+                    p.fill(isHovered || dragging === i ? colors.slate : 255);
+                    p.drawingContext.shadowBlur = 10;
+                    p.drawingContext.shadowColor = 'rgba(0,0,0,0.1)';
+                    p.circle(v.x, v.y, 16);
+                    p.drawingContext.shadowBlur = 0;
+                    if (isHovered || dragging === i) {
+                        p.fill(255);
+                        p.circle(v.x, v.y, 6);
+                    }
+                });
+
+                // 6. Labels and Equation
+                drawLabels(angleA, angleB);
+            };
+
+            function calculateAngle(v, p1, p2) {
+                let v1 = p5.Vector.sub(p1, v);
+                let v2 = p5.Vector.sub(p2, v);
+                let a = p.degrees(v1.angleBetween(v2));
+                return p.abs(a);
+            }
+
+            function drawSimpleArc(v, p1, p2, col, r, label) {
+                let a1 = p.atan2(p1.y - v.y, p1.x - v.x);
+                let a2 = p.atan2(p2.y - v.y, p2.x - v.x);
+                let start = p.min(a1, a2);
+                let end = p.max(a1, a2);
+                
+                if (end - start > p.PI) {
+                    let temp = start;
+                    start = end;
+                    end = temp + p.TWO_PI;
+                }
+
+                p.fill(col + '33');
+                p.stroke(col);
+                p.strokeWeight(2);
+                p.arc(v.x, v.y, r * 2, r * 2, start, end, p.PIE);
+                
+                // Label near vertex
+                p.noStroke();
+                p.fill(colors.slate);
+                p.textSize(12);
+                p.textAlign(p.CENTER, p.CENTER);
+                let mid = (start + end) / 2;
+                p.text(label, v.x + p.cos(mid) * (r + 15), v.y + p.sin(mid) * (r + 15));
+            }
+
+            function drawSubdividedExtArc(v, vInt, vExt, c1, c2, ang1, ang2) {
+                let aInt = p.atan2(vInt.y - v.y, vInt.x - v.x);
+                let aExt = p.atan2(vExt.y - v.y, vExt.x - v.x);
+                
+                let start = aInt;
+                let diff = aExt - aInt;
+                
+                // Normalizing jump
+                while (diff < -p.PI) diff += p.TWO_PI;
+                while (diff > p.PI) diff -= p.TWO_PI;
+
+                let ratio = ang1 / (ang1 + ang2);
+                let mid = start + diff * ratio;
+
+                p.noStroke();
+                // First part (matches angle A)
+                p.fill(c1 + '88');
+                p.arc(v.x, v.y, 80, 80, p.min(start, mid), p.max(start, mid), p.PIE);
+                // Second part (matches angle B)
+                p.fill(c2 + '88');
+                p.arc(v.x, v.y, 80, 80, p.min(mid, start+diff), p.max(mid, start+diff), p.PIE);
+                
+                p.stroke(colors.slate);
+                p.strokeWeight(2);
+                p.noFill();
+                p.arc(v.x, v.y, 80, 80, p.min(start, start+diff), p.max(start, start+diff));
+                
+                // Ext Label
+                p.noStroke();
+                p.fill(colors.slate);
+                p.textStyle(p.BOLD);
+                p.textSize(14);
+                let labelAngle = start + diff/2;
+                p.text("EXTERIOR", v.x + p.cos(labelAngle) * 70, v.y + p.sin(labelAngle) * 70);
+                p.textStyle(p.NORMAL);
+            }
+
+            function drawLabels(a, b) {
+                let sum = (a + b).toFixed(1);
+                p.push();
+                p.translate(p.width / 2, p.height - 40);
+                p.textAlign(p.CENTER);
+                p.textSize(20);
+                
+                // Draw formula background
+                p.noStroke();
+                p.fill(255, 255, 255, 200);
+                p.rect(-180, -25, 360, 45, 12);
+                
+                p.fill(colors.intA);
+                p.textStyle(p.BOLD);
+                p.text(a.toFixed(1) + "°", -110, 8);
+                
+                p.fill(colors.slate);
+                p.text("+", -65, 8);
+                
+                p.fill(colors.intB);
+                p.text(b.toFixed(1) + "°", -20, 8);
+                
+                p.fill(colors.slate);
+                p.textStyle(p.NORMAL);
+                p.text("= Exterior ∠ (" + sum + "°)", 100, 8);
+                p.pop();
+            }
+
+            p.mousePressed = () => {
+                vertices.forEach((v, i) => {
+                    if (p.dist(p.mouseX, p.mouseY, v.x, v.y) < 25) dragging = i;
+                });
+                return false;
+            };
+
+            p.mouseDragged = () => {
+                if (dragging !== -1) {
+                    vertices[dragging].set(p.mouseX, p.mouseY);
+                    
+                    // Constraints to keep within canvas
+                    vertices[dragging].x = p.constrain(vertices[dragging].x, 20, p.width - 20);
+                    vertices[dragging].y = p.constrain(vertices[dragging].y, 20, p.height - 20);
+                }
+                return false;
+            };
+
+            p.mouseReleased = () => { dragging = -1; };
+
+            p.touchStarted = p.mousePressed;
+            p.touchMoved = p.mouseDragged;
+            p.touchEnded = p.mouseReleased;
+
+            p.windowResized = () => {
+                let container = document.getElementById('canvas-container');
+                p.resizeCanvas(container.offsetWidth, 420);
+            };
+        });
+    </script>
+</body>
+</html>
